@@ -1,0 +1,861 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>달이팀 VS 용이팀 윷놀이</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: 'Malgun Gothic', sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 15px;
+        }
+        
+        .container {
+            max-width: 500px;
+            margin: 0 auto;
+            background: rgba(255, 255, 255, 0.95);
+            border-radius: 20px;
+            padding: 20px;
+            box-shadow: 0 10px 40px rgba(0,0,0,0.2);
+        }
+        
+        .header {
+            text-align: center;
+            margin-bottom: 20px;
+        }
+        
+        .title {
+            font-size: 24px;
+            font-weight: bold;
+            color: #333;
+            margin: 10px 0;
+        }
+        
+        .vs-section {
+            display: flex;
+            justify-content: space-around;
+            align-items: center;
+            margin: 20px 0;
+        }
+        
+        .team-badge {
+            padding: 15px 25px;
+            border-radius: 15px;
+            font-size: 18px;
+            font-weight: bold;
+        }
+        
+        .team-badge.dali {
+            background: linear-gradient(135deg, #ffd700 0%, #ffed4e 100%);
+            color: #333;
+        }
+        
+        .team-badge.yongi {
+            background: linear-gradient(135deg, #00ff88 0%, #00d4aa 100%);
+            color: #333;
+        }
+        
+        .vs-text {
+            font-size: 28px;
+            font-weight: bold;
+            color: #ff6b6b;
+        }
+        
+        .menu-buttons {
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+            margin-top: 20px;
+        }
+        
+        button {
+            padding: 15px;
+            font-size: 16px;
+            border: none;
+            border-radius: 12px;
+            cursor: pointer;
+            font-weight: bold;
+            transition: transform 0.2s;
+        }
+        
+        button:active {
+            transform: scale(0.98);
+        }
+        
+        .btn-admin { background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); color: white; }
+        .btn-staff { background: linear-gradient(135deg, #f093fb 0%, #f5576c 100%); color: white; }
+        .btn-customer { background: linear-gradient(135deg, #4facfe 0%, #00f2fe 100%); color: white; }
+        .btn-score { background: linear-gradient(135deg, #43e97b 0%, #38f9d7 100%); color: white; }
+        .back-btn { background: #757575; color: white; margin-top: 15px; }
+        
+        .hidden { display: none !important; }
+        
+        input, select {
+            width: 100%;
+            padding: 12px;
+            margin: 8px 0;
+            border: 2px solid #ddd;
+            border-radius: 8px;
+            font-size: 14px;
+        }
+        
+        .form-group {
+            margin: 15px 0;
+        }
+        
+        .form-group label {
+            display: block;
+            margin-bottom: 5px;
+            font-weight: bold;
+            color: #555;
+        }
+        
+        .yut-board {
+            width: 100%;
+            max-width: 400px;
+            margin: 20px auto;
+            aspect-ratio: 1;
+            position: relative;
+            background: rgba(255, 250, 240, 0.9);
+            border-radius: 15px;
+            padding: 20px;
+        }
+        
+        canvas {
+            width: 100%;
+            height: 100%;
+        }
+        
+        .score-display {
+            display: flex;
+            justify-content: space-around;
+            margin: 20px 0;
+        }
+        
+        .score-card {
+            flex: 1;
+            margin: 0 10px;
+            padding: 15px;
+            border-radius: 12px;
+            text-align: center;
+        }
+        
+        .score-card.dali { background: linear-gradient(135deg, #ffd700 0%, #ffed4e 100%); }
+        .score-card.yongi { background: linear-gradient(135deg, #00ff88 0%, #00d4aa 100%); }
+        
+        .score-label {
+            font-size: 14px;
+            color: #333;
+            margin-bottom: 5px;
+        }
+        
+        .score-value {
+            font-size: 32px;
+            font-weight: bold;
+            color: #333;
+        }
+        
+        .yut-buttons {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 10px;
+            margin: 15px 0;
+        }
+        
+        .yut-btn {
+            padding: 15px;
+            font-size: 18px;
+            font-weight: bold;
+            border: none;
+            border-radius: 10px;
+            cursor: pointer;
+            background: linear-gradient(135deg, #a8edea 0%, #fed6e3 100%);
+            transition: all 0.3s;
+        }
+        
+        .yut-btn:hover { transform: translateY(-2px); }
+        
+        .piece-selector {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 10px;
+            margin: 15px 0;
+        }
+        
+        .piece-btn {
+            padding: 12px;
+            border-radius: 8px;
+            border: 2px solid #ddd;
+            background: white;
+            cursor: pointer;
+            font-size: 14px;
+        }
+        
+        .piece-btn.selected {
+            border-color: #4facfe;
+            background: #e3f2fd;
+        }
+        
+        .info-text {
+            text-align: center;
+            margin: 10px 0;
+            color: #666;
+            font-size: 14px;
+        }
+        
+        .goal-count {
+            font-size: 20px;
+            color: #ff1744;
+            margin-top: 5px;
+        }
+        
+        .piece-info {
+            font-size: 12px;
+            color: #777;
+            margin-top: 3px;
+        }
+    </style>
+</head>
+<body>
+    <!-- 메인 메뉴 화면 -->
+    <div id="mainMenu" class="container">
+        <div class="header">
+            <h1 class="title">🎲 윷놀이 이벤트</h1>
+        </div>
+        
+        <div class="vs-section">
+            <div class="team-badge dali">달이팀 🌙</div>
+            <div class="vs-text">VS</div>
+            <div class="team-badge yongi">용이팀 🐲</div>
+        </div>
+        
+        <div class="menu-buttons">
+            <button class="btn-admin" onclick="showAdminLogin()">🔐 관리자 페이지</button>
+            <button class="btn-staff" onclick="showStaffLogin()">📋 직원 페이지</button>
+            <button class="btn-customer" onclick="showCustomerMenu()">👥 고객 메뉴</button>
+            <button class="btn-score" onclick="showScoreBoard()">📊 실시간 점수 확인</button>
+        </div>
+    </div>
+
+    <!-- 고객 메뉴 -->
+    <div id="customerMenu" class="container hidden">
+        <div class="header">
+            <h1 class="title">👥 고객 메뉴</h1>
+        </div>
+        <div class="menu-buttons">
+            <button class="btn-customer" onclick="showRegister()">📝 참여 등록하기</button>
+            <button class="btn-score" onclick="showScoreBoard()">📊 실시간 점수 확인</button>
+            <button class="back-btn" onclick="showMainMenu()">⬅️ 돌아가기</button>
+        </div>
+    </div>
+
+    <!-- 관리자 로그인 -->
+    <div id="adminLogin" class="container hidden">
+        <div class="header">
+            <h1 class="title">🔐 관리자 로그인</h1>
+        </div>
+        <div class="form-group">
+            <label>비밀번호</label>
+            <input type="password" id="adminPassword" placeholder="비밀번호를 입력하세요">
+        </div>
+        <button class="btn-admin" onclick="checkAdminPassword()">로그인</button>
+        <button class="back-btn" onclick="showMainMenu()">⬅️ 돌아가기</button>
+    </div>
+
+    <!-- 직원 로그인 -->
+    <div id="staffLogin" class="container hidden">
+        <div class="header">
+            <h1 class="title">📋 직원 로그인</h1>
+        </div>
+        <div class="form-group">
+            <label>비밀번호</label>
+            <input type="password" id="staffPassword" placeholder="비밀번호를 입력하세요">
+        </div>
+        <button class="btn-staff" onclick="checkStaffPassword()">로그인</button>
+        <button class="back-btn" onclick="showMainMenu()">⬅️ 돌아가기</button>
+    </div>
+
+    <!-- 관리자 페이지 -->
+    <div id="adminPage" class="container hidden">
+        <div class="header">
+            <h1 class="title">🔐 관리자 페이지</h1>
+        </div>
+        <div class="menu-buttons">
+            <button class="btn-admin" onclick="generateQR()">📱 QR 링크 생성</button>
+            <button class="btn-staff" onclick="showAllData()">📊 전체 데이터 보기</button>
+            <button class="btn-customer" onclick="resetGame()">🔄 게임 초기화</button>
+            <button class="back-btn" onclick="showMainMenu()">⬅️ 돌아가기</button>
+        </div>
+        <div id="qrDisplay" class="hidden">
+            <div class="info-text">고객용 QR 링크</div>
+            <input type="text" id="qrUrl" readonly onclick="this.select()" value="">
+            <button class="btn-customer" onclick="copyQRLink()">📋 링크 복사</button>
+        </div>
+    </div>
+
+    <!-- 참여 등록 -->
+    <div id="registerPage" class="container hidden">
+        <div class="header">
+            <h1 class="title">📝 참여 등록</h1>
+        </div>
+        <div class="form-group">
+            <label>이름</label>
+            <input type="text" id="registerName" placeholder="이름을 입력하세요">
+        </div>
+        <div class="form-group">
+            <label>비밀번호</label>
+            <input type="password" id="registerPassword" placeholder="비밀번호를 입력하세요">
+        </div>
+        <div class="form-group">
+            <label>팀 선택</label>
+            <select id="registerTeam">
+                <option value="dali">달이팀 🌙</option>
+                <option value="yongi">용이팀 🐲</option>
+            </select>
+        </div>
+        <button class="btn-customer" onclick="registerUser()">등록하기</button>
+        <button class="back-btn" onclick="showCustomerMenu()">⬅️ 돌아가기</button>
+    </div>
+
+    <!-- 직원 페이지 -->
+    <div id="staffPage" class="container hidden">
+        <div class="header">
+            <h1 class="title">📋 점수 입력</h1>
+        </div>
+        <div class="form-group">
+            <label>고객 이름</label>
+            <input type="text" id="customerName" placeholder="고객 이름을 입력하세요">
+            <button class="btn-customer" onclick="loadCustomer()">불러오기</button>
+        </div>
+        <div id="customerInfo" class="hidden">
+            <div class="info-text">
+                <strong><span id="userName"></span></strong> (<span id="userTeam"></span>)
+            </div>
+            
+            <div class="form-group">
+                <label>말 선택</label>
+                <div class="piece-selector" id="pieceSelector"></div>
+            </div>
+            
+            <div class="form-group">
+                <label>윷 결과</label>
+                <div class="yut-buttons">
+                    <button class="yut-btn" onclick="addYutResult('do')">도 +1칸</button>
+                    <button class="yut-btn" onclick="addYutResult('gae')">개 +2칸</button>
+                    <button class="yut-btn" onclick="addYutResult('geol')">걸 +3칸</button>
+                    <button class="yut-btn" onclick="addYutResult('yut')">윷 +4칸<br><small>(한번더)</small></button>
+                    <button class="yut-btn" onclick="addYutResult('mo')">모 +5칸<br><small>(한번더)</small></button>
+                    <button class="yut-btn" onclick="captureOpponent()">상대말 잡기<br>+10점</button>
+                </div>
+            </div>
+        </div>
+        <button class="back-btn" onclick="showMainMenu()">⬅️ 돌아가기</button>
+    </div>
+
+    <!-- 실시간 점수판 -->
+    <div id="scorePage" class="container hidden">
+        <div class="header">
+            <h1 class="title">📊 실시간 점수</h1>
+        </div>
+        <div class="score-display">
+            <div class="score-card dali">
+                <div class="score-label">달이팀 🌙</div>
+                <div class="score-value" id="daliScore">0</div>
+                <div class="score-label">참여자: <span id="daliCount">0</span>명</div>
+                <div class="goal-count">🏆 골인: <span id="daliGoals">0</span>개</div>
+            </div>
+            <div class="score-card yongi">
+                <div class="score-label">용이팀 🐲</div>
+                <div class="score-value" id="yongiScore">0</div>
+                <div class="score-label">참여자: <span id="yongiCount">0</span>명</div>
+                <div class="goal-count">🏆 골인: <span id="yongiGoals">0</span>개</div>
+            </div>
+        </div>
+        <div class="yut-board">
+            <canvas id="yutCanvas"></canvas>
+        </div>
+        <div class="info-text" id="leadingTeam">현재 리딩 팀: -</div>
+        <button class="back-btn" onclick="showMainMenu()">⬅️ 돌아가기</button>
+    </div>
+
+    <script>
+        // ============= 설정 =============
+        const ADMIN_PASSWORD = 'admin1234';
+        const STAFF_PASSWORD = 'staff1234';
+        
+        const YUT_SCORES = {
+            'do': 1,
+            'gae': 2,
+            'geol': 3,
+            'yut': 4,
+            'mo': 5
+        };
+        
+        // ============= 윷놀이판 좌표 (29개 지점) =============
+        const POSITIONS = [
+            // 외곽 경로 (시계방향, 시작점 = 우측 하단)
+            {x: 90, y: 90, label: '시작'},  // 0: 시작 (우측 하단)
+            {x: 70, y: 90, label: '1'},     // 1
+            {x: 50, y: 90, label: '2'},     // 2
+            {x: 30, y: 90, label: '3'},     // 3
+            {x: 10, y: 90, label: '4'},     // 4
+            {x: 10, y: 70, label: '5'},     // 5: 좌하 모서리
+            {x: 10, y: 50, label: '6'},     // 6
+            {x: 10, y: 30, label: '7'},     // 7
+            {x: 10, y: 10, label: '8'},     // 8: 좌상 모서리
+            {x: 30, y: 10, label: '9'},     // 9
+            {x: 50, y: 10, label: '10'},    // 10: 상단 중앙
+            {x: 70, y: 10, label: '11'},    // 11
+            {x: 90, y: 10, label: '12'},    // 12: 우상 모서리
+            {x: 90, y: 30, label: '13'},    // 13
+            {x: 90, y: 50, label: '14'},    // 14: 우측 중앙
+            {x: 90, y: 70, label: '15'},    // 15
+            // 대각선 지름길 1 (5 -> 중앙)
+            {x: 30, y: 70, label: '16'},    // 16
+            {x: 50, y: 50, label: '중앙'},  // 17: 중앙
+            {x: 70, y: 30, label: '18'},    // 18
+            // 대각선 지름길 2 (0 -> 중앙)
+            {x: 70, y: 70, label: '19'},    // 19
+            // 대각선 지름길 3 (10 -> 중앙)
+            {x: 30, y: 30, label: '20'}     // 20
+        ];
+        
+        // ============= 말 경로 규칙 =============
+        // 외곽 경로: 0 → 1 → ... → 15 → 0(골인)
+        // 지름길1: 5 → 16 → 17 → 18 → 12
+        // 지름길2: 0 → 19 → 17 → 20 → 8
+        // 지름길3: 10 → 20 → 17 → 16 → 5
+        
+        const ROUTES = {
+            outer: [0,1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,0], // 외곽 경로
+            diag1: [5,16,17,18,12],   // 지름길1 (좌하 모서리)
+            diag2: [0,19,17,20,8],    // 지름길2 (시작점)
+            diag3: [10,20,17,16,5]    // 지름길3 (상단 중앙)
+        };
+        
+        // ============= 로컬 스토리지 =============
+        let users = JSON.parse(localStorage.getItem('yutUsers') || '[]');
+        let currentUser = null;
+        let selectedPiece = null;
+        
+        // ============= 화면 전환 함수 =============
+        function hideAll() {
+            document.querySelectorAll('.container').forEach(el => el.classList.add('hidden'));
+        }
+        
+        function showMainMenu() {
+            hideAll();
+            document.getElementById('mainMenu').classList.remove('hidden');
+        }
+        
+        function showCustomerMenu() {
+            hideAll();
+            document.getElementById('customerMenu').classList.remove('hidden');
+        }
+        
+        function showAdminLogin() {
+            hideAll();
+            document.getElementById('adminLogin').classList.remove('hidden');
+        }
+        
+        function showStaffLogin() {
+            hideAll();
+            document.getElementById('staffLogin').classList.remove('hidden');
+        }
+        
+        function showRegister() {
+            hideAll();
+            document.getElementById('registerPage').classList.remove('hidden');
+        }
+        
+        function showScoreBoard() {
+            hideAll();
+            document.getElementById('scorePage').classList.remove('hidden');
+            updateScores();
+            drawBoard();
+        }
+        
+        // ============= 비밀번호 확인 =============
+        function checkAdminPassword() {
+            const pwd = document.getElementById('adminPassword').value;
+            if(pwd === ADMIN_PASSWORD) {
+                hideAll();
+                document.getElementById('adminPage').classList.remove('hidden');
+            } else {
+                alert('비밀번호가 틀렸습니다');
+            }
+        }
+        
+        function checkStaffPassword() {
+            const pwd = document.getElementById('staffPassword').value;
+            if(pwd === STAFF_PASSWORD) {
+                hideAll();
+                document.getElementById('staffPage').classList.remove('hidden');
+            } else {
+                alert('비밀번호가 틀렸습니다');
+            }
+        }
+        
+        // ============= 관리자 기능 =============
+        function generateQR() {
+            const url = window.location.href;
+            document.getElementById('qrUrl').value = url;
+            document.getElementById('qrDisplay').classList.remove('hidden');
+        }
+        
+        function copyQRLink() {
+            const url = document.getElementById('qrUrl');
+            url.select();
+            document.execCommand('copy');
+            alert('링크가 복사되었습니다!');
+        }
+        
+        function showAllData() {
+            alert('전체 참여자: ' + users.length + '명\n\n' + 
+                  JSON.stringify(users, null, 2));
+        }
+        
+        function resetGame() {
+            if(confirm('정말 게임을 초기화하시겠습니까?')) {
+                localStorage.removeItem('yutUsers');
+                users = [];
+                alert('게임이 초기화되었습니다');
+            }
+        }
+        
+        // ============= 사용자 등록 =============
+        function registerUser() {
+            const name = document.getElementById('registerName').value;
+            const password = document.getElementById('registerPassword').value;
+            const team = document.getElementById('registerTeam').value;
+            
+            if(!name || !password) {
+                alert('이름과 비밀번호를 입력하세요');
+                return;
+            }
+            
+            // 중복 체크
+            if(users.find(u => u.name === name)) {
+                alert('이미 등록된 이름입니다');
+                return;
+            }
+            
+            const user = {
+                name: name,
+                password: password,
+                team: team,
+                score: 0,
+                pieces: [
+                    {id: 1, position: -1, finished: false}, // -1: 대기중
+                    {id: 2, position: -1, finished: false},
+                    {id: 3, position: -1, finished: false},
+                    {id: 4, position: -1, finished: false}
+                ]
+            };
+            
+            users.push(user);
+            localStorage.setItem('yutUsers', JSON.stringify(users));
+            
+            alert('등록이 완료되었습니다!\n직원에게 이름을 알려주세요: ' + name);
+            showCustomerMenu();
+        }
+        
+        // ============= 직원 기능: 고객 불러오기 =============
+        function loadCustomer() {
+            const name = document.getElementById('customerName').value;
+            currentUser = users.find(u => u.name === name);
+            
+            if(!currentUser) {
+                alert('등록되지 않은 고객입니다');
+                return;
+            }
+            
+            document.getElementById('userName').textContent = currentUser.name;
+            document.getElementById('userTeam').textContent = 
+                currentUser.team === 'dali' ? '달이팀 🌙' : '용이팀 🐲';
+            document.getElementById('customerInfo').classList.remove('hidden');
+            
+            // 말 선택 버튼 생성
+            renderPieceSelector();
+        }
+        
+        function renderPieceSelector() {
+            const container = document.getElementById('pieceSelector');
+            container.innerHTML = '';
+            
+            currentUser.pieces.forEach(piece => {
+                const btn = document.createElement('button');
+                btn.className = 'piece-btn';
+                btn.onclick = () => selectPiece(piece.id);
+                
+                let status = '';
+                if(piece.finished) {
+                    status = '완주';
+                } else if(piece.position === -1) {
+                    status = '대기';
+                } else {
+                    status = `위치: ${piece.position}`;
+                }
+                
+                btn.innerHTML = `
+                    말${piece.id}<br>
+                    <small class="piece-info">${status}</small>
+                `;
+                
+                if(selectedPiece === piece.id) {
+                    btn.classList.add('selected');
+                }
+                
+                container.appendChild(btn);
+            });
+        }
+        
+        function selectPiece(pieceId) {
+            selectedPiece = pieceId;
+            renderPieceSelector();
+        }
+        
+        // ============= 윷 결과 입력 =============
+        function addYutResult(yutType) {
+            if(!currentUser || selectedPiece === null) {
+                alert('고객과 말을 먼저 선택하세요');
+                return;
+            }
+            
+            const piece = currentUser.pieces.find(p => p.id === selectedPiece);
+            if(piece.finished) {
+                alert('이미 완주한 말입니다');
+                return;
+            }
+            
+            const points = YUT_SCORES[yutType];
+            
+            // 말 이동
+            const newPosition = movePiece(piece, points);
+            
+            // 점수 추가
+            currentUser.score += points;
+            
+            // 저장
+            saveUsers();
+            
+            // 화면 업데이트
+            renderPieceSelector();
+            
+            // 윷/모일 경우 한번 더 알림
+            if(yutType === 'yut' || yutType === 'mo') {
+                alert(`${yutType === 'yut' ? '윷' : '모'}! 한 번 더 던지세요!`);
+            }
+            
+            alert(`${piece.id}번 말이 ${newPosition >= 0 ? newPosition : '대기중'}으로 이동했습니다!`);
+        }
+        
+        // ============= 말 이동 로직 (개선된 규칙) =============
+        function movePiece(piece, steps) {
+            // 대기중인 말 (처음 시작)
+            if(piece.position === -1) {
+                piece.position = 0; // 시작점으로
+                steps--; // 시작점에 놓는 것도 1칸으로 계산
+            }
+            
+            // 남은 칸 수 이동
+            for(let i = 0; i < steps; i++) {
+                piece.position = getNextPosition(piece.position);
+                
+                // 골인 체크 (외곽에서 0으로 돌아옴)
+                if(piece.position === 0 && i > 0) {
+                    piece.finished = true;
+                    piece.position = -2; // 완주 표시
+                    currentUser.score += 20; // 골인 보너스
+                    alert('🎉 골인! +20점 보너스!');
+                    break;
+                }
+            }
+            
+            return piece.position;
+        }
+        
+        // ============= 다음 위치 계산 (지름길 자동 선택) =============
+        function getNextPosition(currentPos) {
+            // 지름길 진입 가능한 모서리
+            if(currentPos === 5) {
+                // 좌하 모서리 → 지름길1 (5 → 16)
+                return 16;
+            } else if(currentPos === 0) {
+                // 시작점 → 지름길2 (0 → 19) - 첫 턴만
+                return 19;
+            } else if(currentPos === 10) {
+                // 상단 중앙 → 지름길3 (10 → 20)
+                return 20;
+            }
+            
+            // 지름길 경로 중간
+            else if(currentPos === 16) return 17; // 지름길1
+            else if(currentPos === 17) {
+                // 중앙에서 분기 (어디서 왔는지에 따라)
+                // 간단화: 18로 (지름길1 방향)
+                return 18;
+            }
+            else if(currentPos === 18) return 12; // → 우상 모서리
+            else if(currentPos === 19) return 17; // 지름길2
+            else if(currentPos === 20) return 17; // 지름길3
+            
+            // 외곽 경로
+            else {
+                const outerIndex = ROUTES.outer.indexOf(currentPos);
+                if(outerIndex >= 0 && outerIndex < ROUTES.outer.length - 1) {
+                    return ROUTES.outer[outerIndex + 1];
+                }
+            }
+            
+            return currentPos;
+        }
+        
+        function captureOpponent() {
+            if(!currentUser) {
+                alert('고객을 먼저 선택하세요');
+                return;
+            }
+            
+            currentUser.score += 10;
+            saveUsers();
+            alert('상대 말 잡기! +10점');
+        }
+        
+        // ============= 점수판 업데이트 =============
+        function updateScores() {
+            const daliUsers = users.filter(u => u.team === 'dali');
+            const yongiUsers = users.filter(u => u.team === 'yongi');
+            
+            const daliScore = daliUsers.reduce((sum, u) => sum + u.score, 0);
+            const yongiScore = yongiUsers.reduce((sum, u) => sum + u.score, 0);
+            
+            const daliGoals = daliUsers.reduce((sum, u) => 
+                sum + u.pieces.filter(p => p.finished).length, 0);
+            const yongiGoals = yongiUsers.reduce((sum, u) => 
+                sum + u.pieces.filter(p => p.finished).length, 0);
+            
+            document.getElementById('daliScore').textContent = daliScore;
+            document.getElementById('yongiScore').textContent = yongiScore;
+            document.getElementById('daliCount').textContent = daliUsers.length;
+            document.getElementById('yongiCount').textContent = yongiUsers.length;
+            document.getElementById('daliGoals').textContent = daliGoals;
+            document.getElementById('yongiGoals').textContent = yongiGoals;
+            
+            const leading = daliScore > yongiScore ? '달이팀 🌙' : 
+                           yongiScore > daliScore ? '용이팀 🐲' : '무승부';
+            document.getElementById('leadingTeam').textContent = '현재 리딩 팀: ' + leading;
+        }
+        
+        // ============= 윷놀이판 그리기 =============
+        function drawBoard() {
+            const canvas = document.getElementById('yutCanvas');
+            if(!canvas) return;
+            
+            const ctx = canvas.getContext('2d');
+            const w = canvas.width = canvas.offsetWidth;
+            const h = canvas.height = canvas.offsetHeight;
+            
+            ctx.clearRect(0, 0, w, h);
+            
+            // 좌표 변환 함수
+            const toX = (x) => (x / 100) * w;
+            const toY = (y) => (y / 100) * h;
+            
+            // 외곽선 (실선)
+            ctx.strokeStyle = '#333';
+            ctx.lineWidth = 2;
+            ctx.beginPath();
+            // 우하 → 좌하
+            ctx.moveTo(toX(90), toY(90));
+            ctx.lineTo(toX(10), toY(90));
+            // 좌하 → 좌상
+            ctx.lineTo(toX(10), toY(10));
+            // 좌상 → 우상
+            ctx.lineTo(toX(90), toY(10));
+            // 우상 → 우하
+            ctx.lineTo(toX(90), toY(90));
+            ctx.stroke();
+            
+            // 대각선 지름길 (점선)
+            ctx.setLineDash([5, 5]);
+            ctx.strokeStyle = '#999';
+            // 지름길1: 좌하 → 우상
+            ctx.beginPath();
+            ctx.moveTo(toX(10), toY(90));
+            ctx.lineTo(toX(90), toY(10));
+            ctx.stroke();
+            // 지름길2: 우하 → 좌상
+            ctx.beginPath();
+            ctx.moveTo(toX(90), toY(90));
+            ctx.lineTo(toX(10), toY(10));
+            ctx.stroke();
+            ctx.setLineDash([]);
+            
+            // 각 지점 표시
+            POSITIONS.forEach((pos, idx) => {
+                ctx.fillStyle = '#fff';
+                ctx.strokeStyle = '#333';
+                ctx.lineWidth = 2;
+                ctx.beginPath();
+                ctx.arc(toX(pos.x), toY(pos.y), 8, 0, Math.PI * 2);
+                ctx.fill();
+                ctx.stroke();
+                
+                // 라벨
+                ctx.fillStyle = '#000';
+                ctx.font = '10px sans-serif';
+                ctx.textAlign = 'center';
+                ctx.fillText(pos.label, toX(pos.x), toY(pos.y) - 12);
+            });
+            
+            // 말 표시
+            users.forEach(user => {
+                const color = user.team === 'dali' ? '#ffd700' : '#00ff88';
+                const text = user.team === 'dali' ? '달' : '용';
+                
+                user.pieces.forEach((piece, idx) => {
+                    if(piece.position >= 0 && !piece.finished) {
+                        const pos = POSITIONS[piece.position];
+                        if(pos) {
+                            const offset = idx * 5;
+                            ctx.fillStyle = color;
+                            ctx.beginPath();
+                            ctx.arc(toX(pos.x) + offset, toY(pos.y) + offset, 12, 0, Math.PI * 2);
+                            ctx.fill();
+                            ctx.strokeStyle = '#333';
+                            ctx.lineWidth = 1;
+                            ctx.stroke();
+                            
+                            ctx.fillStyle = '#000';
+                            ctx.font = 'bold 10px sans-serif';
+                            ctx.textAlign = 'center';
+                            ctx.fillText(text + piece.id, toX(pos.x) + offset, toY(pos.y) + offset + 3);
+                        }
+                    }
+                });
+            });
+        }
+        
+        function saveUsers() {
+            localStorage.setItem('yutUsers', JSON.stringify(users));
+        }
+        
+        // ============= 3초마다 자동 새로고침 =============
+        setInterval(() => {
+            if(!document.getElementById('scorePage').classList.contains('hidden')) {
+                updateScores();
+                drawBoard();
+            }
+        }, 3000);
+    </script>
+</body>
+</html>
